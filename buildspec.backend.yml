@@ -1,0 +1,46 @@
+version: 0.2
+
+env:
+  variables:
+    NODE_ENV: test
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - node --version
+      - npm --version
+
+  pre_build:
+    commands:
+      - cd backend
+      - npm ci
+
+  build:
+    commands:
+      - npm run test:smoke
+      - |
+        if [ -n "$MONGODB_URI" ]; then
+          npm run test:integration
+        else
+          echo "MONGODB_URI is not set; MongoDB integration tests skipped"
+        fi
+      - npm run postman:generate
+
+  post_build:
+    commands:
+      - cd ..
+      - rm -rf taskflow-backend
+      - mkdir -p taskflow-backend
+      - tar -C backend --exclude=node_modules --exclude=.env --exclude=.env.* -cf - . | tar -C taskflow-backend -xf -
+      - cp backend/.env.example taskflow-backend/.env.example
+
+artifacts:
+  files:
+    - '**/*'
+  base-directory: taskflow-backend
+
+cache:
+  paths:
+    - backend/node_modules/**/*

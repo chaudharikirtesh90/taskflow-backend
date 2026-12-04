@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const { body } = require('express-validator');
+const c = require('../controllers/webhookController');
+const { protect, requireRoles } = require('../middleware/auth');
+const { validate, objectId } = require('../middleware/validate');
+router.use(protect, requireRoles('ADMIN', 'MANAGER'));
+router.get('/', c.list);
+router.post('/', c.rules, validate, c.create);
+router.patch('/:webhookId', objectId('webhookId'), [body('name').optional().trim().isLength({ min: 2, max: 80 }), body('enabled').optional().isBoolean({ strict: true }), body('test').optional().isBoolean({ strict: true })], validate, c.update);
+router.delete('/:webhookId', objectId('webhookId'), c.remove);
+module.exports = router;

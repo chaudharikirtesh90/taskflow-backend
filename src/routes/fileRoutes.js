@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const { protect } = require('../middleware/auth');
+const { objectId } = require('../middleware/validate');
+const { projectAccess } = require('../middleware/projectAccess');
+const { attachmentUpload, avatarUpload } = require('../middleware/upload');
+const c = require('../controllers/fileController');
+router.use(protect);
+router.post('/', avatarUpload, c.uploadAvatar);
+router.post('/projects/:projectId/tasks/:taskId/attachments', objectId('projectId'), objectId('taskId'), projectAccess('MEMBER'), attachmentUpload, c.uploadAttachment);
+router.get('/projects/:projectId/tasks/:taskId/attachments', objectId('projectId'), objectId('taskId'), projectAccess('VIEWER'), c.listAttachments);
+router.get('/:fileId', objectId('fileId'), c.getFile);
+router.delete('/:fileId', objectId('fileId'), c.deleteFile);
+module.exports = router;
